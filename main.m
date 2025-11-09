@@ -1,4 +1,4 @@
-%% TRACTOR DUTY CYCLE — MAIN (refactored & commented)
+%% TRACTOR DUTY CYCLE — MAIN 
 % Builds a full-day tractor duty cycle:
 %   - multiple idle, transport, and field-work segments
 %   - all physics + noise parameters defined HERE
@@ -39,7 +39,7 @@ defaultTransNoise.gradeScale   = 0.7; % factor multiplying limit to get amplitud
 %% ------------------------- INIT DAY ------------------------------
 day = initDay();    % struct with empty vectors for all signals
 
-%% ---------------------- STEP 1 — IDLE (20 min) -------------------
+%% ---------------------- STEP 1 — IDLE -------------------
 paramsIdle1.dt_s   = 1.0;
 paramsIdle1.min    = 20;
 paramsIdle1.modeId = 1;
@@ -47,11 +47,11 @@ paramsIdle1.modeId = 1;
 step1 = buildIdleStep(day, cfg, paramsIdle1);
 day   = appendStep(day, step1);
 
-%% -------------------- STEP 2 — TRANSPORT (GCFast) ----------------
+%% -------------------- STEP 2 — TRANSPORT----------------
 % Original block: vehicle_speed, grade_limit=3%
 paramsT2.dt_s          = 1.0;
 paramsT2.modeId        = 2;
-paramsT2.speedVarName  = 'vehicle_speed'; % on-road velocity profile [mps]
+paramsT2.speedVarName  = load('Transportation_vehicle_speed'); % on-road velocity profile [mps]
 paramsT2.speedScale    = 1.0;
 
 paramsT2.rho           = 1.2;        % [kg/m^3]
@@ -71,7 +71,7 @@ paramsT2.gradeFiltLen  = defaultTransNoise.gradeFiltLen;  % 61
 step2 = buildTransportStep(day, cfg, paramsT2);
 day   = appendStep(day, step2);
 
-%% ----------------- STEP 2a — IDLE BUFFER (5 min) -----------------
+%% ----------------- STEP 2a — IDLE BUFFER -----------------
 paramsIdle2a.dt_s   = 1.0; % time step
 paramsIdle2a.min    = 5;  % idling time [min]
 paramsIdle2a.modeId = 1;
@@ -84,7 +84,7 @@ day    = appendStep(day, step2a);
 paramsF3.dt_s         = 1.0;        % timestep
 paramsF3.modeId       = 3;
 paramsF3.fieldMin     = 120;                  % [min]
-paramsF3.speedVarName = 'vehicle_speed'; % Field work velocity profile [mps]
+paramsF3.speedVarName = load('Field_work_vehicle_speed'); % Field work velocity profile [mps]
 paramsF3.speedScale   = 1.0;        % scaling velocity profile if required
 
 paramsF3.A_draft   = 123;           % A,B,C implement parameters ASABE
@@ -123,7 +123,7 @@ paramsF3.rngSeed  = defaultFieldNoise.rngSeed;
 step3 = buildFieldStep(day, cfg, paramsF3);
 day   = appendStep(day, step3);
 
-%% ----------------- STEP 4 — IDLE (1 hour) ------------------------
+%% ----------------- STEP 4 — IDLE  ------------------------
 paramsIdle4.dt_s   = 1.0;
 paramsIdle4.min    = 60;   % N_4 = 60*60 in original
 paramsIdle4.modeId = 1;
@@ -135,7 +135,7 @@ day   = appendStep(day, step4);
 % Original: variable 'velocity_profile', no grade
 paramsT5.dt_s          = 1.0;
 paramsT5.modeId        = 2;
-paramsT5.speedVarName  = 'velocity_profile'; % on road velocity profile
+paramsT5.speedVarName  = load('Transport_vehicle_speed_2'); % on road velocity profile
 paramsT5.speedScale    = 1.0;
 
 paramsT5.rho           = 1.2;
@@ -155,7 +155,7 @@ paramsT5.gradeFiltLen  = defaultTransNoise.gradeFiltLen;  % 61
 step5 = buildTransportStep(day, cfg, paramsT5);
 day   = appendStep(day, step5);
 
-%% --------------- STEP 5a — IDLE BUFFER (5 min) -------------------
+%% --------------- STEP 5a — IDLE BUFFER  -------------------
 paramsIdle5a.dt_s   = 1.0;
 paramsIdle5a.min    = 5;
 paramsIdle5a.modeId = 1;
@@ -168,7 +168,7 @@ day    = appendStep(day, step5a);
 paramsF6.dt_s         = 1.0;
 paramsF6.modeId       = 3;
 paramsF6.fieldMin     = 120;
-paramsF6.speedVarName = 'vehicle_speed';
+paramsF6.speedVarName = load('Field_work_vehicle_speed_2');
 paramsF6.speedScale   = 1.5;
 
 paramsF6.A_draft   = 123;
@@ -207,7 +207,7 @@ paramsF6.rngSeed  = defaultFieldNoise.rngSeed;
 step6 = buildFieldStep(day, cfg, paramsF6);
 day   = appendStep(day, step6);
 
-%% ----------------- STEP 7 — IDLE (20 min) ------------------------
+%% ----------------- STEP 7 — IDLE ------------------------
 paramsIdle7.dt_s   = 1.0;
 paramsIdle7.min    = 20;
 paramsIdle7.modeId = 1;
@@ -219,7 +219,7 @@ day   = appendStep(day, step7);
 % Original:  grade limit = 0 (flat)
 paramsT8.dt_s          = 1.0;
 paramsT8.modeId        = 2;
-paramsT8.speedVarName  = 'vehicle_speed';
+paramsT8.speedVarName  = load('Transport_vehicle_speed_3')
 paramsT8.speedScale    = 2.0;
 
 paramsT8.rho           = 1.2;
@@ -239,7 +239,7 @@ paramsT8.gradeFiltLen  = defaultTransNoise.gradeFiltLen;
 step8 = buildTransportStep(day, cfg, paramsT8);
 day   = appendStep(day, step8);
 
-%% --------------- STEP 8a — IDLE BUFFER (5 min) -------------------
+%% --------------- STEP 8a — IDLE BUFFER -------------------
 paramsIdle8a.dt_s   = 1.0;
 paramsIdle8a.min    = 5;
 paramsIdle8a.modeId = 1;
@@ -252,7 +252,7 @@ day    = appendStep(day, step8a);
 paramsF9.dt_s         = 1.0;
 paramsF9.modeId       = 3;
 paramsF9.fieldMin     = 150;
-paramsF9.speedVarName = 'vehicle_speed';
+paramsF9.speedVarName = load('Field_work_vehicle_speed_3')
 paramsF9.speedScale   = 0.8;
 
 paramsF9.A_draft   = 123;
@@ -290,7 +290,7 @@ paramsF9.rngSeed  = defaultFieldNoise.rngSeed;
 step9 = buildFieldStep(day, cfg, paramsF9);
 day   = appendStep(day, step9);
 
-%% ----------------- STEP 10 — IDLE (20 min) -----------------------
+%% ----------------- STEP 10 — IDLE -----------------------
 % Original code: N_10 = 20*60 (comment said 1 hour but math = 20 min)
 paramsIdle10.dt_s   = 1.0;
 paramsIdle10.min    = 20;
