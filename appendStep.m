@@ -21,4 +21,13 @@ day.P_db  = [day.P_db;  step.P_db];
 day.P_ax  = [day.P_ax;  step.P_ax];
 day.P_PTO = [day.P_PTO; step.P_PTO];
 day.P_eng = [day.P_eng; step.P_eng];
+
+% optional signals (implement hydraulics, accessories, engine speed and torque); NaN when a step has none
+n = numel(step.t_abs);
+extra = {'P_hyd', 'P_accy', 'rpm', 'torque_pct'};
+for j = 1:numel(extra)
+    if ~isfield(day, extra{j}), day.(extra{j}) = NaN(numel(day.t) - n, 1); end
+    if isfield(step, extra{j}), day.(extra{j}) = [day.(extra{j}); step.(extra{j})(:)];
+    else, day.(extra{j}) = [day.(extra{j}); NaN(n, 1)]; end
+end
 end

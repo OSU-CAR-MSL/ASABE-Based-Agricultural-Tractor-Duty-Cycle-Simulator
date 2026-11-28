@@ -3,7 +3,7 @@ function step = buildTransportStep(day, cfg, p)
 %
 % Parameters in p:
 %   dt_s, modeId
-%   matFile, speedVarName, speedScale
+%   matFile + speedVarName (or v_profile), speedScale
 %   rho, CdA, Af, Crr_road
 %   etaD, etaPTO, Paux_move_W
 %   impl_mass_kg
@@ -11,8 +11,15 @@ function step = buildTransportStep(day, cfg, p)
 
 dt = p.dt_s;
 
-data  = load(p.matFile);
-v_raw = data.(p.speedVarName)(:);
+if isfield(p, 'v_profile') && ~isempty(p.v_profile)
+    v_raw = p.v_profile(:);                   % speed profile passed directly [m/s]
+else
+    if ~exist(p.matFile, 'file')
+        error('Velocity profile not found: %s. Place your own profile (variable v, m/s) in profiles/, see profiles/README.md.', p.matFile);
+    end
+    data  = load(p.matFile);
+    v_raw = data.(p.speedVarName)(:);
+end
 v     = p.speedScale * v_raw;
 
 N  = numel(v);
