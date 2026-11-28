@@ -1,4 +1,4 @@
-%% TRACTOR DUTY CYCLE — MAIN 
+%% TRACTOR DUTY CYCLE — MAIN (example working day: chisel plowing in three fields)
 % Builds a full-day tractor duty cycle:
 %   - multiple idle, transport, and field-work segments
 %   - all physics + noise parameters defined HERE
@@ -10,6 +10,7 @@
 %   mode = 3 -> Field work
 
 clc; close all; clear;
+profDir = fullfile(fileparts(mfilename('fullpath')), 'profiles');   % velocity profiles
 
 %% ------------------------- GLOBAL CONFIG -------------------------
 g            = 9.81;        % [m/s^2] gravity
@@ -51,7 +52,7 @@ day   = appendStep(day, step1);
 % Original block: vehicle_speed, grade_limit=3%
 paramsT2.dt_s          = 1.0;
 paramsT2.modeId        = 2;
-paramsT2.speedVarName  = load('Transportation_vehicle_speed'); % on-road velocity profile [mps]
+paramsT2.matFile       = fullfile(profDir, 'Transportation_vehicle_speed.mat'); paramsT2.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsT2.speedScale    = 1.0;
 
 paramsT2.rho           = 1.2;        % [kg/m^3]
@@ -84,14 +85,14 @@ day    = appendStep(day, step2a);
 paramsF3.dt_s         = 1.0;        % timestep
 paramsF3.modeId       = 3;
 paramsF3.fieldMin     = 120;                  % [min]
-paramsF3.speedVarName = load('Field_work_vehicle_speed'); % Field work velocity profile [mps]
+paramsF3.matFile       = fullfile(profDir, 'Field_work_vehicle_speed.mat'); paramsF3.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsF3.speedScale   = 1.0;        % scaling velocity profile if required
 
 paramsF3.A_draft   = 123;           % A,B,C implement parameters ASABE
 paramsF3.B_draft   = 7.3;
 paramsF3.C_draft   = 0;
 
-paramsF3.width_m     = 5.49;        % implement width [m]
+paramsF3.width_m     = 5.49;        % implement width, in the ASABE width unit of the implement (m, tools, or rows)
 paramsF3.F_base      = 0.85;        % Soil grain index [F_i] ASABE
 paramsF3.F_var_pct   = 0.20;        % variation in F_i
 paramsF3.T_base_cm   = 15;          % depth of implement [cm]
@@ -105,7 +106,8 @@ paramsF3.B_n_var_pct   = 0.45;      % variation in B_n index
 
 paramsF3.etaD          = 0.9;       % Drive line efficiency
 paramsF3.etaPTO        = 1.0;       % PTO efficiency
-paramsF3.Paux_field_W  = 0;         % auxiliary loads in field [w]
+paramsF3.Paux_field_W  = 0;         % tractor accessory power in field [W]
+paramsF3.P_PTO_W       = 0;         % PTO power of the implement [W] (0 for a chisel plow)
 
 paramsF3.turn_len_s      = 30;      % time of turn in [s]
 paramsF3.v_turn          = 0.7;     % speed during turns in [mps]
@@ -135,7 +137,7 @@ day   = appendStep(day, step4);
 % Original: variable 'velocity_profile', no grade
 paramsT5.dt_s          = 1.0;
 paramsT5.modeId        = 2;
-paramsT5.speedVarName  = load('Transport_vehicle_speed_2'); % on road velocity profile
+paramsT5.matFile       = fullfile(profDir, 'Transport_vehicle_speed_2.mat'); paramsT5.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsT5.speedScale    = 1.0;
 
 paramsT5.rho           = 1.2;
@@ -168,7 +170,7 @@ day    = appendStep(day, step5a);
 paramsF6.dt_s         = 1.0;
 paramsF6.modeId       = 3;
 paramsF6.fieldMin     = 120;
-paramsF6.speedVarName = load('Field_work_vehicle_speed_2');
+paramsF6.matFile       = fullfile(profDir, 'Field_work_vehicle_speed.mat'); paramsF6.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsF6.speedScale   = 1.5;
 
 paramsF6.A_draft   = 123;
@@ -190,6 +192,7 @@ paramsF6.B_n_var_pct   = 0.30;
 paramsF6.etaD          = 0.9;
 paramsF6.etaPTO        = 1.0;
 paramsF6.Paux_field_W  = 0;
+paramsF6.P_PTO_W       = 0;
 
 paramsF6.turn_len_s      = 30;
 paramsF6.v_turn          = 0.7;
@@ -219,7 +222,7 @@ day   = appendStep(day, step7);
 % Original:  grade limit = 0 (flat)
 paramsT8.dt_s          = 1.0;
 paramsT8.modeId        = 2;
-paramsT8.speedVarName  = load('Transport_vehicle_speed_3')
+paramsT8.matFile       = fullfile(profDir, 'Transportation_vehicle_speed.mat'); paramsT8.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsT8.speedScale    = 2.0;
 
 paramsT8.rho           = 1.2;
@@ -252,7 +255,7 @@ day    = appendStep(day, step8a);
 paramsF9.dt_s         = 1.0;
 paramsF9.modeId       = 3;
 paramsF9.fieldMin     = 150;
-paramsF9.speedVarName = load('Field_work_vehicle_speed_3')
+paramsF9.matFile       = fullfile(profDir, 'Field_work_vehicle_speed.mat'); paramsF9.speedVarName = 'v';   % velocity profile [m/s] in profiles/
 paramsF9.speedScale   = 0.8;
 
 paramsF9.A_draft   = 123;
@@ -274,6 +277,7 @@ paramsF9.B_n_var_pct   = 0.15;
 paramsF9.etaD          = 0.9;
 paramsF9.etaPTO        = 1.0;
 paramsF9.Paux_field_W  = 0;
+paramsF9.P_PTO_W       = 0;
 
 paramsF9.turn_len_s      = 30;
 paramsF9.v_turn          = 0.7;
@@ -356,4 +360,8 @@ plot(th, day.P_w/1000, 'LineWidth',1.2);
 grid on; xlabel('Time [h]'); ylabel('kW'); title('Whole-Day Tractive Power');
 
 %% ----------------- MAXIMUMS / SUMMARY TABLE ----------------------
-printStepMaxima(day);
+try
+    printStepMaxima(day);          % uses table(): MATLAB only
+catch
+    disp('printStepMaxima needs MATLAB (table)');
+end
